@@ -52,7 +52,7 @@ public class BarraHerramientas extends JPanel {
             }
             SimpleAttributeSet as = new SimpleAttributeSet();
             StyleConstants.setFontFamily(as, fuente.getSelectedItem().toString());
-            pane.setCharacterAttributes(as, false);
+            this.pane.setCharacterAttributes(as, false);
         });
 
         tamano = new JSpinner(new SpinnerNumberModel(14, 8, 72, 1));
@@ -63,7 +63,7 @@ public class BarraHerramientas extends JPanel {
             }
             SimpleAttributeSet as = new SimpleAttributeSet();
             StyleConstants.setFontSize(as, ((Number) tamano.getValue()).intValue());
-            pane.setCharacterAttributes(as, false);
+            this.pane.setCharacterAttributes(as, false);
         });
 
         negrita = boton("N", "Negrita");
@@ -80,13 +80,13 @@ public class BarraHerramientas extends JPanel {
             if (actualizando) {
                 return;
             }
-            Color elegido = javax.swing.JColorChooser.showDialog(this, "Color de fuente", pane.getForeground());
+            Color elegido = javax.swing.JColorChooser.showDialog(this, "Color de fuente", this.pane.getForeground());
             if (elegido == null) {
                 return;
             }
             SimpleAttributeSet as = new SimpleAttributeSet();
             StyleConstants.setForeground(as, elegido);
-            pane.setCharacterAttributes(as, false);
+            this.pane.setCharacterAttributes(as, false);
             color.setForeground(elegido);
         });
 
@@ -133,6 +133,11 @@ public class BarraHerramientas extends JPanel {
             StyleConstants.setStrikeThrough(as, activo);
         }
         pane.setCharacterAttributes(as, false);
+    }
+
+    public void seleccionarPane(JTextPane destino) {
+        pane = destino;
+        reflejar();
     }
 
     public void reflejar() {

@@ -20,6 +20,7 @@ import javax.swing.text.StyleConstants;
 import javax.swing.text.StyledDocument;
 
 public class AdaptadorDocumento {
+    private static final String TIPO_LISTA = "edt.tipoLista";
 
     public static DocumentoEdt sacar(StyledDocument doc, DocumentoEdt actual) {
         DocumentoEdt salida = actual;
@@ -70,6 +71,7 @@ public class AdaptadorDocumento {
                 SimpleAttributeSet as = new SimpleAttributeSet();
                 StyleConstants.setAlignment(as, alineacionSwing(p.getAlineacion()));
                 StyleConstants.setLineSpacing(as, p.getInterlineado() - 1.0f);
+                as.addAttribute(TIPO_LISTA, p.getLista());
                 doc.setParagraphAttributes(p.getInicio(), 1, as, false);
             }
             AdaptadorTablas.colocar(doc, modelo.getTablas());
@@ -121,11 +123,11 @@ public class AdaptadorDocumento {
 
     private static Run crearRun(int inicio, int longitud, AttributeSet a) {
         int tam = StyleConstants.getFontSize(a);
-        if (tam < 8) {
-            tam = 8;
+        if (tam < 6) {
+            tam = 6;
         }
-        if (tam > 72) {
-            tam = 72;
+        if (tam > 200) {
+            tam = 200;
         }
         Color c = StyleConstants.getForeground(a);
         String familia = StyleConstants.getFontFamily(a);
@@ -163,6 +165,8 @@ public class AdaptadorDocumento {
             } else {
                 par.setAlineacion(Parrafo.IZQUIERDA);
             }
+            Object tipo = p.getAttributes().getAttribute(TIPO_LISTA);
+            if (tipo instanceof Integer) par.setLista((Integer) tipo);
             lista.add(par);
         }
         if (lista.isEmpty()) {
@@ -184,11 +188,11 @@ public class AdaptadorDocumento {
         }
         StyleConstants.setFontFamily(as, familia);
         int tam = r.getTamano();
-        if (tam < 8) {
-            tam = 8;
+        if (tam < 6) {
+            tam = 6;
         }
-        if (tam > 72) {
-            tam = 72;
+        if (tam > 200) {
+            tam = 200;
         }
         StyleConstants.setFontSize(as, tam);
         StyleConstants.setForeground(as, new Color(limite(r.getRojo()), limite(r.getVerde()), limite(r.getAzul())));

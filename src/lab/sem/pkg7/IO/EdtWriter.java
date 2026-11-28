@@ -17,6 +17,7 @@ public class EdtWriter {
     public static void guardar(File archivo, DocumentoEdt d) throws EdtException {
         ValidadorRangos.extension(archivo);
         try {
+            SeccionTablas.validarPosiciones(d.getTablas(), d.getTexto());
             List<byte[]> datos = new ArrayList<>();
             for (int tipo = 1; tipo <= 5; tipo++) {
                 if (tipo == 5 && d.getTablas().isEmpty()) break;

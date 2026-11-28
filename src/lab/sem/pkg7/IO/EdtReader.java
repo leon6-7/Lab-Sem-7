@@ -115,6 +115,7 @@ public class EdtReader {
                     terminar(s);
                 }
             }
+            SeccionTablas.validarPosiciones(d.getTablas(), d.getTexto());
             return d;
         } catch (EOFException e) { 
             throw new ArchivoTruncadoException(); 

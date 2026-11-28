@@ -40,6 +40,22 @@ public class PanelTabla extends JPanel {
         pintarModelo();
     }
 
+    public void conectar(Runnable cambio, java.util.function.Consumer<JTextPane> foco) {
+        for (JTextPane[] fila : panes) {
+            for (JTextPane pane : fila) {
+                pane.addFocusListener(new java.awt.event.FocusAdapter() {
+                    public void focusGained(java.awt.event.FocusEvent e) { foco.accept(pane); }
+                });
+                pane.addCaretListener(e -> { if (pane.isFocusOwner()) foco.accept(pane); });
+                pane.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+                    public void insertUpdate(javax.swing.event.DocumentEvent e) { cambio.run(); }
+                    public void removeUpdate(javax.swing.event.DocumentEvent e) { cambio.run(); }
+                    public void changedUpdate(javax.swing.event.DocumentEvent e) { cambio.run(); }
+                });
+            }
+        }
+    }
+
     public TablaEdt getTabla() {
         sincronizarModelo();
         return tabla;
@@ -50,7 +66,11 @@ public class PanelTabla extends JPanel {
             for (int c = 0; c < tabla.getColumnas(); c++) {
                 JTextPane pane = panes[f][c];
                 Celda celda = tabla.getCelda(f, c);
-                celda.setTexto(pane.getText());
+                try {
+                    celda.setTexto(pane.getDocument().getText(0, pane.getDocument().getLength()));
+                } catch (javax.swing.text.BadLocationException e) {
+                    throw new IllegalStateException(e);
+                }
                 celda.setRuns(leerRuns(pane));
             }
         }
@@ -62,7 +82,13 @@ public class PanelTabla extends JPanel {
                 JTextPane pane = panes[f][c];
                 Celda celda = tabla.getCelda(f, c);
 
-                pane.setText(celda.getTexto());
+                try {
+                    StyledDocument contenido = pane.getStyledDocument();
+                    contenido.remove(0, contenido.getLength());
+                    contenido.insertString(0, celda.getTexto(), null);
+                } catch (javax.swing.text.BadLocationException e) {
+                    throw new IllegalStateException(e);
+                }
                 pane.setBackground(celda.getFondo());
 
                 StyledDocument doc = pane.getStyledDocument();
@@ -174,7 +200,7 @@ public class PanelTabla extends JPanel {
         StyleConstants.setStrikeThrough(a, (banderas & 8) != 0);
 
         StyleConstants.setForeground(a, RunHelper.color(run));
-        StyleConstants.setBackground(a, RunHelper.resaltado(run));
+
         doc.setCharacterAttributes(inicio, fin - inicio, a, false);
     }
 

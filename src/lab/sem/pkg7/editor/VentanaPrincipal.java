@@ -36,6 +36,7 @@ import javax.swing.event.DocumentListener;
 
 public class VentanaPrincipal extends JFrame {
     private JTextPane pane;
+    private final java.util.Set<lab.sem.pkg7.ui.PanelTabla> conectadas = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
     private BarraHerramientas barra;
     private BarraEstado estado;
     private ControladorArchivo controlador;
@@ -83,6 +84,9 @@ public class VentanaPrincipal extends JFrame {
             public void changedUpdate(DocumentEvent e) {
                 marcar();
             }
+        });
+        pane.addFocusListener(new java.awt.event.FocusAdapter() {
+            public void focusGained(java.awt.event.FocusEvent e) { barra.seleccionarPane(pane); }
         });
         pane.addCaretListener(new CaretListener() {
             public void caretUpdate(CaretEvent e) {
@@ -185,8 +189,13 @@ public class VentanaPrincipal extends JFrame {
     public void ponerDocumento(DocumentoEdt doc, String nombreArchivo) {
         cargando = true;
         modelo = doc;
-        AdaptadorDocumento.poner(pane.getStyledDocument(), doc);
-        cargando = false;
+        try {
+            AdaptadorDocumento.poner(pane.getStyledDocument(), doc);
+            conectarCeldas();
+            barra.seleccionarPane(pane);
+        } finally {
+            cargando = false;
+        }
         cambio = false;
         if (nombreArchivo == null || nombreArchivo.length() == 0) {
             nombre = "Sin titulo";
@@ -212,14 +221,26 @@ public class VentanaPrincipal extends JFrame {
     }
 
     public void insertarTabla() {
+        barra.seleccionarPane(pane);
         TablaEdt tabla = DialogoTabla.mostrar(this, pane.getCaretPosition());
         if (tabla != null) {
             AdaptadorTablas.insertar(pane, tabla);
+            conectarCeldas();
             marcar();
         }
     }
 
-    private void marcar() {
+    private void conectarCeldas() {
+        javax.swing.text.StyledDocument doc = pane.getStyledDocument();
+        for (int i = 0; i < doc.getLength(); i++) {
+            java.awt.Component c = javax.swing.text.StyleConstants.getComponent(doc.getCharacterElement(i).getAttributes());
+            if (c instanceof lab.sem.pkg7.ui.PanelTabla tabla && conectadas.add(tabla)) {
+                tabla.conectar(this::marcar, barra::seleccionarPane);
+            }
+        }
+    }
+
+    void marcar() {
         if (cargando || cambio) {
             return;
         }

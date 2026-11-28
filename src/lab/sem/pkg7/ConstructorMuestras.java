@@ -154,6 +154,7 @@ public class ConstructorMuestras {
         EdtWriter.guardar(new File(dir, "ejemplo2.edt"), crearEjemplo2());
         byte[] ej1 = Files.readAllBytes(archivo1.toPath());
         byte[] conTabla = bytesDe(crearDocumentoConTabla());
+        Files.write(new File(dir, "ejemplo_tablas.edt").toPath(), conTabla);
 
         Files.write(new File(danados, "truncado.edt").toPath(), Arrays.copyOf(ej1, ej1.length / 2));
 

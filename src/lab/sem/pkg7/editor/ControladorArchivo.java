@@ -13,6 +13,7 @@ import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import lab.sem.pkg7.Exceptions.EdtException;
+import lab.sem.pkg7.Exceptions.ArchivoCorruptoException;
 import lab.sem.pkg7.IO.EdtReader;
 import lab.sem.pkg7.IO.EdtWriter;
 
@@ -45,8 +46,33 @@ public class ControladorArchivo {
             DocumentoEdt doc = EdtReader.abrir(elegido);
             archivo = elegido;
             ventana.ponerDocumento(doc, elegido.getName());
+        } catch (ArchivoCorruptoException e) {
+            recuperar(elegido);
         } catch (EdtException e) {
             JOptionPane.showMessageDialog(ventana, e.getMessage(), "No se pudo abrir", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+
+    private void recuperar(File elegido) {
+        int respuesta = JOptionPane.showConfirmDialog(ventana,
+                "El archivo esta corrupto (CRC incorrecto).\n"
+                + "Desea intentar recuperar solo el texto?\n"
+                + "Se perderan los estilos y las tablas.",
+                "Recuperacion", JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE);
+
+        if (respuesta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            DocumentoEdt doc = EdtReader.recuperarTexto(elegido);
+            ventana.ponerDocumento(doc, "Documento recuperado");
+            archivo = null;
+            ventana.marcar();
+        } catch (EdtException e) {
+            JOptionPane.showMessageDialog(ventana, e.getMessage(),
+                    "No se pudo recuperar el texto", JOptionPane.WARNING_MESSAGE);
         }
     }
 
@@ -66,11 +92,16 @@ public class ControladorArchivo {
             return false;
         }
         File elegido = asegurarExtension(chooser.getSelectedFile());
+        if (elegido.exists() && JOptionPane.showConfirmDialog(ventana,
+                "El archivo ya existe. Desea reemplazarlo?", "Guardar como",
+                JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE)
+                != JOptionPane.YES_OPTION) {
+            return false;
+        }
         if (!escribir(elegido)) {
             return false;
         }
         archivo = elegido;
-        ventana.ponerDocumento(ventana.sacarDocumento(), elegido.getName());
         return true;
     }
 
