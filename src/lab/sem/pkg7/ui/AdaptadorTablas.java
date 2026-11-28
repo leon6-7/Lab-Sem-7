@@ -40,10 +40,13 @@ public final class AdaptadorTablas {
     }
 
     public static List<TablaEdt> leer(JTextPane area) {
+        return leer(area.getStyledDocument());
+    }
+
+    public static List<TablaEdt> leer(StyledDocument doc) {
         List<TablaEdt> tablas = new ArrayList<TablaEdt>();
         Set<Component> vistos = new HashSet<Component>();
 
-        StyledDocument doc = area.getStyledDocument();
         for (int i = 0; i < doc.getLength(); i++) {
             AttributeSet atributos = doc.getCharacterElement(i).getAttributes();
             Component componente = StyleConstants.getComponent(atributos);
@@ -59,15 +62,29 @@ public final class AdaptadorTablas {
     }
 
     public static void colocar(JTextPane area, List<TablaEdt> tablas) {
+        colocar(area.getStyledDocument(), tablas);
+    }
+
+    public static void colocar(StyledDocument doc, List<TablaEdt> tablas) {
         if (tablas == null || tablas.isEmpty()) {
             return;
         }
 
-        List<TablaEdt> ordenadas = new ArrayList<TablaEdt>(tablas);
-        ordenadas.sort((t1, t2) -> Integer.compare(t1.getPosicion(), t2.getPosicion()));
-
-        for (TablaEdt tabla : ordenadas) {
-            insertarEn(area, tabla.getPosicion(), tabla);
+        for (TablaEdt tabla : tablas) {
+            int pos = tabla.getPosicion();
+            if (pos < 0 || pos >= doc.getLength()) {
+                throw new IllegalArgumentException("Posicion de tabla invalida");
+            }
+            try {
+                if (doc.getText(pos, 1).charAt(0) != MARCADOR) {
+                    throw new IllegalArgumentException("No existe marcador para la tabla");
+                }
+                SimpleAttributeSet estilo = new SimpleAttributeSet();
+                StyleConstants.setComponent(estilo, new PanelTabla(tabla));
+                doc.setCharacterAttributes(pos, 1, estilo, false);
+            } catch (BadLocationException e) {
+                throw new IllegalArgumentException("No se pudo colocar la tabla", e);
+            }
         }
     }
 

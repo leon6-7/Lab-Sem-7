@@ -9,6 +9,7 @@ package lab.sem.pkg7.editor;
  * @author ANGILI PALACIOS
  */
 import java.awt.Color;
+import lab.sem.pkg7.ui.AdaptadorTablas;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.text.AttributeSet;
@@ -34,6 +35,7 @@ public class AdaptadorDocumento {
         salida.setTexto(texto);
         salida.setRuns(leerRuns(doc, texto.length()));
         salida.setParrafos(leerParrafos(doc, texto.length()));
+        salida.setTablas(AdaptadorTablas.leer(doc));
         return salida;
     }
 
@@ -70,7 +72,9 @@ public class AdaptadorDocumento {
                 StyleConstants.setLineSpacing(as, p.getInterlineado() - 1.0f);
                 doc.setParagraphAttributes(p.getInicio(), 1, as, false);
             }
+            AdaptadorTablas.colocar(doc, modelo.getTablas());
         } catch (BadLocationException e) {
+            throw new IllegalArgumentException("No se pudo reconstruir el documento", e);
         }
     }
 

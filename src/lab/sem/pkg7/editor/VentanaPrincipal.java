@@ -9,6 +9,9 @@ package lab.sem.pkg7.editor;
  * @author ANGILI PALACIOS
  */
 import java.awt.BorderLayout;
+import lab.sem.pkg7.TablaEdt;
+import lab.sem.pkg7.ui.DialogoTabla;
+import lab.sem.pkg7.ui.AdaptadorTablas;
 import java.io.File;
 import java.nio.file.Files;
 import lab.sem.pkg7.IO.EdtWriter;
@@ -209,7 +212,11 @@ public class VentanaPrincipal extends JFrame {
     }
 
     public void insertarTabla() {
-        JOptionPane.showMessageDialog(this, "La tabla la conecta el integrante de tablas.");
+        TablaEdt tabla = DialogoTabla.mostrar(this, pane.getCaretPosition());
+        if (tabla != null) {
+            AdaptadorTablas.insertar(pane, tabla);
+            marcar();
+        }
     }
 
     private void marcar() {
