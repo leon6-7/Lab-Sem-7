@@ -59,7 +59,7 @@ public class ConstructorMuestras {
         d.getRuns().add(RunHelper.crear(0, 4, "Arial", 16, EstiloCaracter.NEGRITA, Color.RED, null));
         d.getRuns().add(RunHelper.crear(4, inicio2 - 4, "Arial", 12, 0, Color.BLACK, null));
         d.getRuns().add(RunHelper.crear(inicio2, linea2.length(), "Times New Roman", 14,
-                EstiloCaracter.CURSIVA | EstiloCaracter.SUBRAYADO, Color.BLUE, Color.YELLOW));
+                EstiloCaracter.CURSIVA | EstiloCaracter.SUBRAYADO, Color.BLUE, null));
 
         d.getParrafos().add(parrafo(0, Parrafo.CENTRO, 1.0f));
         d.getParrafos().add(parrafo(inicio2, Parrafo.IZQUIERDA, 1.0f));

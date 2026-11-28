@@ -9,6 +9,11 @@ package lab.sem.pkg7.editor;
  * @author ANGILI PALACIOS
  */
 import java.awt.BorderLayout;
+import java.io.File;
+import java.nio.file.Files;
+import lab.sem.pkg7.IO.EdtWriter;
+import lab.sem.pkg7.ui.VisorHex;
+import javax.swing.JFileChooser;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
@@ -115,7 +120,49 @@ public class VentanaPrincipal extends JFrame {
             }
         }));
         bar.add(archivo);
+
+        JMenu herramientas = new JMenu("Herramientas");
+        herramientas.add(item("Ver estructura", 0, new Runnable() {
+            public void run() {
+                verEstructura();
+            }
+        }));
+        herramientas.add(item("Ver estructura de otro archivo", 0, new Runnable() {
+            public void run() {
+                verEstructuraOtro();
+            }
+        }));
+        bar.add(herramientas);
         return bar;
+    }
+
+    private void verEstructura() {
+        try {
+            File temporal = File.createTempFile("estructura", ".edt");
+            try {
+                EdtWriter.guardar(temporal, sacarDocumento());
+                VisorHex.mostrar(this, Files.readAllBytes(temporal.toPath()), nombre);
+            } finally {
+                temporal.delete();
+            }
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "No se pudo ver la estructura: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void verEstructuraOtro() {
+        JFileChooser selector = new JFileChooser();
+        if (selector.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        File archivo = selector.getSelectedFile();
+        try {
+            VisorHex.mostrar(this, Files.readAllBytes(archivo.toPath()), archivo.getName());
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "No se pudo leer el archivo: " + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private JMenuItem item(String texto, int tecla, Runnable accion) {
