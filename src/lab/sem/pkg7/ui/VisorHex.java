@@ -15,25 +15,17 @@ import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.List;
-import javax.swing.BorderFactory;
-import javax.swing.JDialog;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
-import javax.swing.JTextPane;
+import javax.swing.*;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.SimpleAttributeSet;
 import javax.swing.text.StyleConstants;
 import javax.swing.text.StyledDocument;
 public class VisorHex extends JDialog{
     private static final int BYTES_POR_LINEA = 16;
-    private static final int MAX_BYTES = 64 * 1024; 
+    private static final int MAX_BYTES = 64 * 1024;
     public static void mostrar(JFrame padre, byte[] datos, String nombre) {
         new VisorHex(padre, datos, nombre).setVisible(true);
     }
-
     private VisorHex(JFrame padre, byte[] datos, String nombre) {
         super(padre, "Estructura de " + nombre + " (" + datos.length + " bytes)", false);
         List<Rango> rangos = MapaEstructura.analizar(datos);
@@ -60,7 +52,6 @@ public class VisorHex extends JDialog{
         if (datos.length > MAX_BYTES) {
             lista.append("(solo se muestran los primeros " + MAX_BYTES + " bytes)\n");
         }
-
         setLayout(new BorderLayout());
         add(leyenda, BorderLayout.NORTH);
         add(new JScrollPane(hex), BorderLayout.CENTER);
@@ -74,7 +65,6 @@ public class VisorHex extends JDialog{
         SimpleAttributeSet normal = new SimpleAttributeSet();
         try {
             for (int inicio = 0; inicio < total; inicio += BYTES_POR_LINEA) {
-               
                 sd.insertString(sd.getLength(), String.format("%08X  ", inicio), normal);
 
                 StringBuilder ascii = new StringBuilder();
@@ -94,7 +84,6 @@ public class VisorHex extends JDialog{
                 sd.insertString(sd.getLength(), " |" + ascii + "|\n", normal);
             }
         } catch (BadLocationException e) {
-           
         }
     }
     private static Color colorDe(String nombre) {
