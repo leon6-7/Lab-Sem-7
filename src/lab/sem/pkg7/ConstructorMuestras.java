@@ -105,6 +105,16 @@ public class ConstructorMuestras {
         return d;
     }
 
+    public static byte[] bytesDe(DocumentoEdt d) throws Exception {
+        File temporal = File.createTempFile("muestra", ".edt");
+        try {
+            EdtWriter.guardar(temporal, d);
+            return Files.readAllBytes(temporal.toPath());
+        } finally {
+            temporal.delete();
+        }
+    }
+
     public static boolean igualesSinFechaMod(byte[] a, byte[] b) {
         if (a.length != b.length) {
             return false;
@@ -139,11 +149,11 @@ public class ConstructorMuestras {
         File danados = new File(CARPETA_DANADOS);
         danados.mkdirs();
 
-        byte[] ej1 = EdtWriter.escribirBytes(crearEjemplo1());
-        byte[] ej2 = EdtWriter.escribirBytes(crearEjemplo2());
-        byte[] conTabla = EdtWriter.escribirBytes(crearDocumentoConTabla());
-        Files.write(new File(dir, "ejemplo1.edt").toPath(), ej1);
-        Files.write(new File(dir, "ejemplo2.edt").toPath(), ej2);
+        File archivo1 = new File(dir, "ejemplo1.edt");
+        EdtWriter.guardar(archivo1, crearEjemplo1());
+        EdtWriter.guardar(new File(dir, "ejemplo2.edt"), crearEjemplo2());
+        byte[] ej1 = Files.readAllBytes(archivo1.toPath());
+        byte[] conTabla = bytesDe(crearDocumentoConTabla());
 
         Files.write(new File(danados, "truncado.edt").toPath(), Arrays.copyOf(ej1, ej1.length / 2));
 
