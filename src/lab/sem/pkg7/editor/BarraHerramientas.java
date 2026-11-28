@@ -11,6 +11,7 @@ package lab.sem.pkg7.editor;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Insets;
 import java.awt.GraphicsEnvironment;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -111,6 +112,7 @@ public class BarraHerramientas extends JPanel {
     private JToggleButton boton(String letra, String ayuda) {
         JToggleButton b = new JToggleButton(letra);
         b.setToolTipText(ayuda);
+        b.setMargin(new Insets(2, 2, 2, 2));
         b.setPreferredSize(new Dimension(42, 26));
         b.setHorizontalAlignment(SwingConstants.CENTER);
         return b;

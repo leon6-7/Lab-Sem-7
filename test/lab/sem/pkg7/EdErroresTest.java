@@ -144,7 +144,7 @@ public class EdErroresTest {
 
     @Test
     public void tablaAbsurdaSeRechaza() {
-        assertThrows(EdtException.class,
+        assertThrows(CampoInvalidoException.class,
                 () -> EdtReader.abrir(new File(DANADOS, "tabla_absurda.edt")));
     }
 

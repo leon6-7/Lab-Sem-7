@@ -103,7 +103,13 @@ public class EdtReader {
                         case 5:
                             byte[] datosTablas = new byte[s.available()];
                             s.readFully(datosTablas);
-                            d.setTablas(SeccionTablas.deserializar(datosTablas));
+                            try {
+                                d.setTablas(SeccionTablas.deserializar(datosTablas));
+                            } catch (EOFException e) {
+                                throw new ArchivoTruncadoException();
+                            } catch (IOException e) {
+                                throw new CampoInvalidoException("Tablas: " + e.getMessage());
+                            }
                             break;
                     }
                     terminar(s);

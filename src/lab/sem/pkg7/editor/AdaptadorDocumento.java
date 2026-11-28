@@ -31,9 +31,6 @@ public class AdaptadorDocumento {
         } catch (BadLocationException e) {
             texto = "";
         }
-        if (texto.endsWith("\n")) {
-            texto = texto.substring(0, texto.length() - 1);
-        }
         salida.setTexto(texto);
         salida.setRuns(leerRuns(doc, texto.length()));
         salida.setParrafos(leerParrafos(doc, texto.length()));
@@ -70,6 +67,7 @@ public class AdaptadorDocumento {
                 }
                 SimpleAttributeSet as = new SimpleAttributeSet();
                 StyleConstants.setAlignment(as, alineacionSwing(p.getAlineacion()));
+                StyleConstants.setLineSpacing(as, p.getInterlineado() - 1.0f);
                 doc.setParagraphAttributes(p.getInicio(), 1, as, false);
             }
         } catch (BadLocationException e) {
@@ -87,7 +85,14 @@ public class AdaptadorDocumento {
                 fin = n;
             }
             if (fin > ini) {
-                lista.add(crearRun(ini, fin - ini, el.getAttributes()));
+                Run nuevo = crearRun(ini, fin - ini, el.getAttributes());
+                Run anterior = lista.isEmpty() ? null : lista.get(lista.size() - 1);
+                if (anterior != null && anterior.getInicio() + anterior.getLongitud() == ini
+                        && mismoFormato(anterior, nuevo)) {
+                    anterior.setLongitud(anterior.getLongitud() + nuevo.getLongitud());
+                } else {
+                    lista.add(nuevo);
+                }
             }
             if (el.getEndOffset() <= pos) {
                 break;
@@ -95,6 +100,19 @@ public class AdaptadorDocumento {
             pos = el.getEndOffset();
         }
         return lista;
+    }
+
+    private static boolean mismoFormato(Run a, Run b) {
+        return a.getFuente().equals(b.getFuente())
+                && a.getTamano() == b.getTamano()
+                && a.getBanderas() == b.getBanderas()
+                && a.getRojo() == b.getRojo()
+                && a.getVerde() == b.getVerde()
+                && a.getAzul() == b.getAzul()
+                && a.isResaltado() == b.isResaltado()
+                && a.getRojoFondo() == b.getRojoFondo()
+                && a.getVerdeFondo() == b.getVerdeFondo()
+                && a.getAzulFondo() == b.getAzulFondo();
     }
 
     private static Run crearRun(int inicio, int longitud, AttributeSet a) {
@@ -129,10 +147,8 @@ public class AdaptadorDocumento {
             if (ini > n) {
                 continue;
             }
-            if (ini == n && n > 0) {
-                continue;
-            }
             Parrafo par = new Parrafo(ini);
+            par.setInterlineado(1.0f + StyleConstants.getLineSpacing(p.getAttributes()));
             int al = StyleConstants.getAlignment(p.getAttributes());
             if (al == StyleConstants.ALIGN_CENTER) {
                 par.setAlineacion(Parrafo.CENTRO);

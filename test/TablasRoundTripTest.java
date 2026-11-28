@@ -38,7 +38,7 @@ public class TablasRoundTripTest {
         celda.setFondo(new Color(255, 240, 200));
         celda.setAlineacion((byte) 1);
         celda.agregarRun(RunHelper.crear(0, 5, "Arial", 16, 3,
-                Color.RED, Color.YELLOW));
+                Color.RED, null));
         celda.agregarRun(RunHelper.crear(5, texto.length() - 5, "Calibri", 12,
                 4, Color.BLUE, Color.WHITE));
 
