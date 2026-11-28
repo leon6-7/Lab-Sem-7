@@ -13,13 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-
-
-
-
-
-
-
 public class TablasRoundTripTest {
 
     @Test
@@ -56,25 +49,21 @@ public class TablasRoundTripTest {
         assertEquals(texto, leida.getCelda(0, 0).getTexto());
         assertEquals(2, leida.getCelda(0, 0).getRuns().size());
     }
-
     @Test
     public void agregarYQuitarFilasYColumnas() throws Exception {
         TablaEdt tabla = new TablaEdt(3, 2, 2);
         tabla.getCelda(0, 0).setTexto("A");
         tabla.getCelda(1, 1).setTexto("B");
         tabla.setAncho(0, 150);
-
         tabla.agregarFila();
         tabla.agregarColumna();
         assertEquals(3, tabla.getFilas());
         assertEquals(3, tabla.getColumnas());
-
         tabla.eliminarFila(1);
         tabla.eliminarColumna(1);
         assertEquals(2, tabla.getFilas());
         assertEquals(2, tabla.getColumnas());
         assertEquals(150, tabla.getAncho(0));
-
         byte[] bytes = SeccionTablas.serializar(Arrays.asList(tabla));
         assertTrue(mismaTabla(tabla, SeccionTablas.deserializar(bytes).get(0)));
     }
@@ -84,7 +73,6 @@ public class TablasRoundTripTest {
         TablaEdt tabla = new TablaEdt(0, 1, 1);
         byte[] bytes = SeccionTablas.serializar(Arrays.asList(tabla));
         List<TablaEdt> leidas = SeccionTablas.deserializar(bytes);
-
         assertEquals(1, leidas.size());
         assertEquals("", leidas.get(0).getCelda(0, 0).getTexto());
         assertEquals(0, leidas.get(0).getCelda(0, 0).getRuns().size());
@@ -105,35 +93,24 @@ public class TablasRoundTripTest {
 
         assertThrows(Exception.class, () -> SeccionTablas.deserializar(cortado));
     }
-
-    
-    
-    
-
     private TablaEdt tablaDeEjemplo() {
         TablaEdt tabla = new TablaEdt(7, 2, 3);
         tabla.setAncho(0, 120);
         tabla.setAncho(1, 90);
         tabla.setAncho(2, 140);
-
         Celda c00 = tabla.getCelda(0, 0);
         c00.setTexto("Producto");
         c00.setFondo(Color.YELLOW);
         c00.setAlineacion((byte) 1);
-        c00.agregarRun(RunHelper.crear(0, 8, "Arial", 14, 1,
-                new Color(10, 20, 30), Color.WHITE));
-
+        c00.agregarRun(RunHelper.crear(0, 8, "Arial", 14, 1,new Color(10, 20, 30), Color.WHITE));
         Celda c01 = tabla.getCelda(0, 1);
         c01.setTexto("Precio");
-        c01.agregarRun(RunHelper.crear(0, 6, "Arial", 12, 0,
-                Color.BLACK, Color.WHITE));
-
+        c01.agregarRun(RunHelper.crear(0, 6, "Arial", 12, 0,Color.BLACK, Color.WHITE));
         Celda c11 = tabla.getCelda(1, 1);
         c11.setTexto("12,50");
         c11.setFondo(new Color(230, 230, 230));
         c11.setAlineacion((byte) 2);
-        c11.agregarRun(RunHelper.crear(0, 5, "Courier New", 11, 4,
-                new Color(0, 100, 0), Color.WHITE));
+        c11.agregarRun(RunHelper.crear(0, 5, "Courier New", 11, 4,new Color(0, 100, 0), Color.WHITE));
 
         return tabla;
     }
