@@ -8,13 +8,25 @@ package lab.sem.pkg7;
  *
  * @author Abril
  */
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import lab.sem.pkg7.editor.VentanaPrincipal;
 public class LabSem7 {
 
     /**
      * @param args the command line arguments
      */
+    
     public static void main(String[] args) {
-        // TODO code application logic here
-    }
+      try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception e) {
+        }
+        SwingUtilities.invokeLater(new Runnable() {
+            public void run() {
+                new VentanaPrincipal().setVisible(true);
+            }
+        });
+    }  // TODO code application logic here
     
 }
