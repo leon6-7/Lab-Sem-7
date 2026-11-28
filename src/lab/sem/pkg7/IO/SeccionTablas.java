@@ -18,7 +18,7 @@ public final class SeccionTablas {
 
     private static final int MAX_CADENA = 64 * 1024 * 1024;
     private static final int MAX_TABLAS = 10000;
-    private static final int BYTES_MINIMOS_POR_RUN = 21;
+    private static final int BYTES_MINIMOS_POR_RUN = 18;
 
     private SeccionTablas() {
     }
@@ -77,45 +77,45 @@ public final class SeccionTablas {
     }
 
     private static void escribirCelda(DataOutputStream out, Celda celda) throws IOException {
-        if (celda == null) {
-            throw new IOException("Hay una celda null en la tabla");
+            if (celda == null) {
+                throw new IOException("Hay una celda null en la tabla");
+            }
+            escribirColor(out, celda.getFondo());
+            out.writeByte(celda.getAlineacion());
+
+            String texto = celda.getTexto();
+            escribirCadena(out, texto);
+
+            List<Run> runs = celda.getRuns();
+            out.writeInt(runs.size());
+            for (Run run : runs) {
+                escribirRun(out, run, texto.length());
+            }
         }
 
-        escribirColor(out, celda.getFondo());
-        out.writeByte(celda.getAlineacion());
+        private static void escribirRun(DataOutputStream out, Run run,
+            int longitudTexto) throws IOException {
 
-        String texto = celda.getTexto();
-        escribirCadena(out, texto);
-
-        List<Run> runs = celda.getRuns();
-        out.writeInt(runs.size());
-        for (Run run : runs) {
-            escribirRun(out, run, texto.length());
-        }
-    }
-
-    private static void escribirRun(DataOutputStream out, Run run, int longitudTexto)
-            throws IOException {
         if (run == null) {
             throw new IOException("Hay un run null en una celda");
         }
-
+        
         int inicio = run.getInicio();
         int longitud = run.getLongitud();
-
-        if (inicio < 0 || longitud < 0 || inicio + longitud > longitudTexto) {
-            throw new IOException("Run fuera del texto de la celda: " + inicio + " + " + longitud
-                    + " , texto de " + longitudTexto + " caracteres");
+        if (inicio < 0 || longitud < 0
+                || inicio > longitudTexto
+                || longitud > longitudTexto - inicio) {
+            throw new IOException("Run fuera del texto de la celda");
         }
-
+        
         int banderas = run.getBanderas();
         if ((banderas & ~0x0F) != 0) {
-            throw new IOException("Banderas de estilo no permitidas: " + banderas);
+            throw new IOException("Banderas de estilo no permitidas");
         }
-
-        int tamano = run.getTamano();
+        
+        short tamano = run.getTamano();
         if (tamano < 6 || tamano > 200) {
-            throw new IOException("Tamano de fuente fuera de rango: " + tamano);
+            throw new IOException("Tamano de fuente fuera de rango");
         }
 
         out.writeInt(inicio);
@@ -123,8 +123,8 @@ public final class SeccionTablas {
         escribirCadena(out, run.getFuente());
         out.writeShort(tamano);
         out.writeByte(banderas);
-        escribirColor(out, RunHelper.color(run));
-        escribirColor(out, RunHelper.resaltado(run));
+
+        escribirRGB(out, run.getRojo(), run.getVerde(), run.getAzul());
     }
 
     public static List<TablaEdt> deserializar(byte[] datos) throws IOException {
@@ -160,7 +160,9 @@ public final class SeccionTablas {
         if (columnas < 1 || columnas > TablaEdt.MAX_COLUMNAS) {
             throw new IOException("Columnas fuera de rango: " + columnas);
         }
-
+        if (in.available() < columnas * 2 + filas * columnas * 12) {
+            throw new EOFException("Tabla incompleta");
+        }
         TablaEdt tabla = new TablaEdt(posicion, filas, columnas);
 
         for (int c = 0; c < columnas; c++) {
@@ -183,7 +185,13 @@ public final class SeccionTablas {
         Celda celda = new Celda();
 
         celda.setFondo(leerColor(in));
-        celda.setAlineacion(in.readByte());
+        byte alineacion = in.readByte();
+
+        if (alineacion < 0 || alineacion > 3) {
+            throw new IOException("Alineacion fuera de rango");
+        }
+
+        celda.setAlineacion(alineacion);
 
         String texto = leerCadena(in);
         celda.setTexto(texto);
@@ -202,26 +210,28 @@ public final class SeccionTablas {
     private static Run leerRun(DataInputStream in, int longitudTexto) throws IOException {
         int inicio = in.readInt();
         int longitud = in.readInt();
-
-        if (inicio < 0 || longitud < 0 || inicio + longitud > longitudTexto) {
-            throw new IOException("Run fuera del texto de la celda al leer: "
-                    + inicio + " + " + longitud + " , texto de " + longitudTexto);
+        if (inicio < 0 || longitud < 0
+                || inicio > longitudTexto
+                || longitud > longitudTexto - inicio) {
+            throw new IOException("Run fuera del texto de la celda");
         }
 
         String fuente = leerCadena(in);
         short tamano = in.readShort();
         if (tamano < 6 || tamano > 200) {
-            throw new IOException("Tamano de fuente fuera de rango al leer: " + tamano);
+            throw new IOException("Tamano de fuente fuera de rango");
         }
 
-        byte banderas = in.readByte();
+        int banderas = in.readUnsignedByte();
         if ((banderas & ~0x0F) != 0) {
-            throw new IOException("Banderas no permitidas al leer: " + banderas);
+            throw new IOException("Banderas no permitidas al leer");
         }
 
-        Color color = leerColor(in);
-        Color resaltado = leerColor(in);
-        return RunHelper.crear(inicio, longitud, fuente, tamano, banderas, color, resaltado);
+        int rojo = in.readUnsignedByte();
+        int verde = in.readUnsignedByte();
+        int azul = in.readUnsignedByte();
+        return new Run(inicio, longitud, fuente, tamano,
+                banderas, rojo, verde, azul);
     }
 
     private static void escribirCadena(DataOutputStream out, String texto) throws IOException {
@@ -260,4 +270,17 @@ public final class SeccionTablas {
         int b = in.readUnsignedByte();
         return new Color(r, g, b);
     }
+    private static void escribirRGB(DataOutputStream out,
+        int rojo, int verde, int azul) throws IOException {
+
+    if (rojo < 0 || rojo > 255
+            || verde < 0 || verde > 255
+            || azul < 0 || azul > 255) {
+        throw new IOException("Color RGB fuera de rango");
+    }
+
+    out.writeByte(rojo);
+    out.writeByte(verde);
+    out.writeByte(azul);
+}
 }

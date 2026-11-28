@@ -26,7 +26,9 @@ public class SeccionParrafos {
         out.writeInt(parrafos.size());
         for (Parrafo p : parrafos) {
             validar(p.getInicio(), p.getAlineacion(), p.getInterlineado(), p.getLista(), texto);
-            out.writeInt(p.getInicio()); out.writeByte(p.getAlineacion()); out.writeFloat(p.getInterlineado());
+            out.writeInt(p.getInicio());
+            out.writeByte(p.getAlineacion()); 
+            out.writeFloat(p.getInterlineado());
             out.writeByte(p.getLista());
         }
     }
@@ -39,7 +41,14 @@ public class SeccionParrafos {
             int inicio = in.readInt(), alineacion = in.readUnsignedByte(); 
             float interlineado = in.readFloat(); 
             int tipo = in.readUnsignedByte();
-            validar(inicio, alineacion, interlineado, tipo, texto); lista.add(new Parrafo(inicio, alineacion, interlineado, tipo));
+            
+            validar(inicio, alineacion, interlineado, tipo, texto); 
+            Parrafo p = new Parrafo(inicio);
+            p.setAlineacion(alineacion);
+            p.setInterlineado(interlineado);
+            p.setLista(tipo);
+
+            lista.add(p);
         }
         
         return lista;

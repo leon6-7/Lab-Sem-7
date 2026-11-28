@@ -91,14 +91,20 @@ public class EdtReader {
                 }
                 try (DataInputStream s = seccion(in, entradas[tipo])) {
                     switch (tipo) {
-                        case 1: SeccionMetadatos.leer(s, d);
+                        case 1: 
+                            SeccionMetadatos.leer(s, d);
                         break;
-                        case 3: d.setRuns(SeccionEstilos.leer(s, d.getTexto().length())); 
+                        case 3: 
+                            d.setRuns(SeccionEstilos.leer(s, d.getTexto().length())); 
+                            break;
+                        case 4:
+                            d.setParrafos(SeccionParrafos.leer(s, d.getTexto().length())); 
                         break;
-                        case 4: d.setParrafos(SeccionParrafos.leer(s, d.getTexto().length())); 
-                        break;
-                        case 5: d.setTablas(SeccionTablas.leer(s, d.getTexto()));
-                        break;
+                        case 5:
+                            byte[] datosTablas = new byte[s.available()];
+                            s.readFully(datosTablas);
+                            d.setTablas(SeccionTablas.deserializar(datosTablas));
+                            break;
                     }
                     terminar(s);
                 }

@@ -31,7 +31,8 @@ public class EdtWriter {
                     break;
                     case 4: SeccionParrafos.escribir(out, d.getParrafos(), d.getTexto().length());
                     break;
-                    case 5: SeccionTablas.escribir(out, d.getTablas(), d.getTexto());
+                    case 5:
+                    out.write(SeccionTablas.serializar(d.getTablas()));
                     break;
                 }
                 ValidadorRangos.rango("Sección", bytes.size(), 0, ConstantesEdt.MAX_BYTES);
